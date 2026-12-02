@@ -1,6 +1,6 @@
 # YTPA Changelog
 
-## 20251201-0
+## 20261201-0
 
 * [#90](https://github.com/RobertWesner/YouTube-Play-All/issues/90) Fix mouse flickering and empty search string being appended.
 
