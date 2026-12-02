@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name            YouTube Play All
 // @description     Adds the Play-All-Button to the videos, shorts, and live sections of a YouTube-Channel
-// @version         20261111-2
+// @version         20261201-0
 // @author          Robert Wesner (https://robert.wesner.io)
 // @license         MIT
 // @namespace       http://robert.wesner.io/
@@ -80,7 +80,7 @@
         Icons,
         HtmlCreation: { $builder, $style },
         Console: console,
-        Safety: { handleError, attachSafetyListener, safeTimeout, safeInterval, safeEventListener },
+        Safety: { handleError, attachSafetyListener, safeTimeout, safeInterval, safeEventListener, safeSetPath },
         Versioned,
         Greeter,
         Reset,
@@ -1082,7 +1082,7 @@
 
                 const params = new URLSearchParams(window.location.search);
                 params.set('ytpa-random', ytpaRandom);
-                window.history.replaceState({}, '', `${window.location.pathname}?${params.toString()}`);
+                safeSetPath(`${window.location.pathname}?${params.toString()}`);
 
                 const player = getPlayer();
                 if (!player) return;
@@ -1621,12 +1621,20 @@
         const safeInterval = (fn, duration) => setInterval(safeWrapCall(fn), duration);
         const safeEventListener = (node, event, fn) => node.addEventListener(event, safeWrapCall(fn));
 
+        // #90 fix the mouse flickering on some browsers caused by repeated unnecessary url mutation
+        const safeSetPath = path => {
+            if (window.location.pathname + window.location.search === path) return;
+
+            window.history.replaceState({}, '', path);
+        };
+
         return {
             handleError,
             attachSafetyListener,
             safeTimeout,
             safeInterval,
             safeEventListener,
+            safeSetPath,
         };
     })();
 
@@ -2412,6 +2420,8 @@
     })();
 
     const YtpaParams = (() => {
+        const { safeSetPath } = Safety;
+
         let params = {};
         let path = null;
         let list = null;
@@ -2470,7 +2480,10 @@
                 document.documentElement.setAttribute(`data-param-${name}`, value.toString());
             });
 
-            window.history.replaceState({}, '', `${window.location.pathname}?${search.toString()}`);
+            // #90 fix trailing ? when there are no existing parameters or parameters to add
+            if (search.size === 0) return;
+
+            safeSetPath(`${window.location.pathname}?${search.toString()}`);
         }, 2000);
 
         return proxy;

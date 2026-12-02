@@ -1,12 +1,19 @@
 # YTPA Changelog
 
+## 20251201-0
+
+* [#90](https://github.com/RobertWesner/YouTube-Play-All/issues/90) Fix mouse flickering and empty search string being appended.
+
+
 ## 20261111-2
 
 * Fix shorts by-oldest lookup failing due to UI mismatch.
 
+
 ## 20261111-1
 
 * Solve timing problems from stale getPlayer() results in standalone extension.
+
 
 ## 20261111-0
 
